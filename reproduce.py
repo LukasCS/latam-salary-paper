@@ -48,18 +48,18 @@ def main():
     from analysis import run as analysis_run
     analysis_run.main()
 
-    numbers = json.loads((ROOT / "results" / "numbers.json").read_text())
-    tables = {p.stem: p.read_text() for p in sorted((ROOT / "results" / "tables").glob("*.md"))}
-    filled = fill((ROOT / "paper" / "paper.md").read_text(), numbers, tables).replace("../figures/", "figures/")
+    numbers = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
+    tables = {p.stem: p.read_text(encoding="utf-8") for p in sorted((ROOT / "results" / "tables").glob("*.md"))}
+    filled = fill((ROOT / "paper" / "paper.md").read_text(encoding="utf-8"), numbers, tables).replace("../figures/", "figures/")
 
     shutil.rmtree(BUILD, ignore_errors=True)
     BUILD.mkdir()
     shutil.copytree(ROOT / "figures", BUILD / "figures")
     shutil.copy(ROOT / "paper" / "refs.bib", BUILD / "refs.bib")
-    (BUILD / "paper.md").write_text(filled)
+    (BUILD / "paper.md").write_text(filled, encoding="utf-8", newline="\n")
     (BUILD / "header.html").write_text(
         '<p class="links"><a href="paper.pdf">PDF version</a> · '
-        '<a href="https://github.com/LukasCS/latam-salary-paper">code and data</a></p>\n')
+        '<a href="https://github.com/LukasCS/latam-salary-paper">code and data</a></p>\n', encoding="utf-8", newline="\n")
 
     pandoc = pandoc_path()
     common = [pandoc, "paper.md", "--citeproc", "--bibliography=refs.bib", "--number-sections"]

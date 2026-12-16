@@ -98,7 +98,7 @@ def main():
     rows.append(["All postings", len(df), n["n_salaried"], n["disclosure_rate"], n["median_salary"]])
     (RESULTS / "tables" / "table1.md").write_text(md_table(
         ["Group", "Postings", "With salary", "Share with salary", "Median salary (USD a month)"], rows,
-        "lrrrr") + "\n")
+        "lrrrr") + "\n", encoding="utf-8", newline="\n")
 
     # ------------------------------------------------------------------ models 1 to 3
     skills = top_skills(s, MIN_SKILL_POSTINGS)
@@ -128,7 +128,7 @@ def main():
     rows.append(["R squared"] + [n[f"{k}_r2"] for k in ("M1", "M2", "M3")])
     rows.append(["adjusted R squared"] + [n[f"{k}_adj_r2"] for k in ("M1", "M2", "M3")])
     rows.append(["postings / companies"] + [f"{n['n_sample']} / {n['n_clusters']}"] * 3)
-    (RESULTS / "tables" / "table2.md").write_text(md_table(["Term", "M1", "M2", "M3"], rows, "lrrr") + "\n")
+    (RESULTS / "tables" / "table2.md").write_text(md_table(["Term", "M1", "M2", "M3"], rows, "lrrr") + "\n", encoding="utf-8", newline="\n")
 
     for t in terms:
         key = t.split(": ")[1].replace(" ", "_").replace("-", "_").lower()
@@ -181,7 +181,7 @@ def main():
             for r in ct.itertuples()]
     (RESULTS / "tables" / "table3.md").write_text(md_table(
         ["Skill", "Salaried postings", "Raw premium", "b (log)", "Cluster SE", "95% CI, % effect", "p", "Holm p"],
-        rows, "lrrrrrrr") + "\n")
+        rows, "lrrrrrrr") + "\n", encoding="utf-8", newline="\n")
 
     # ------------------------------------------------------------------ resampling
     boot = company_bootstrap(s, skills, BOOT_REPS, SEED)
@@ -213,7 +213,7 @@ def main():
              pval(v["min_holm_p"]), v["n_significant_holm"]] for k, v in variants.items()]
     (RESULTS / "tables" / "table4.md").write_text(md_table(
         ["Variant", "Postings", "Skills", "R squared added by skills", "Joint F", "Joint p", "Smallest Holm p",
-         "Skills with Holm p < 0.05"], rows, "lrrrrrrr") + "\n")
+         "Skills with Holm p < 0.05"], rows, "lrrrrrrr") + "\n", encoding="utf-8", newline="\n")
     n["robust_max_increment"] = num(max(v["r2_increment"] for v in variants.values()))
     n["robust_min_wald_p"] = pval(min(v["wald_p"] for v in variants.values()))
     n["robust_any_holm_sig"] = sum(v["n_significant_holm"] for v in variants.values())
@@ -242,7 +242,7 @@ def main():
     figures.skill_effects(ct, FIGURES / "fig2-skill-effects.svg")
     figures.permutation(obs, shuffled, FIGURES / "fig4-permutation.svg")
 
-    (RESULTS / "numbers.json").write_text(json.dumps(n, indent=2, ensure_ascii=False) + "\n")
+    (RESULTS / "numbers.json").write_text(json.dumps(n, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"analysis done in {time.perf_counter() - t0:.1f} s: {len(n)} numbers, 4 tables, 4 figures")
 
 

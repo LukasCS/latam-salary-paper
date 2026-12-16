@@ -7,6 +7,36 @@ import pathlib
 import subprocess
 import sys
 
+# Windows: npm and npx are .cmd files that subprocess finds only by full path, and program
+# output is UTF-8 while Python reads it as the Windows code page by default.
+if sys.platform == "win32":
+    import shutil as _shutil
+    _subprocess_run = subprocess.run
+    _subprocess_popen = subprocess.Popen
+
+    def _win_args(cmd, kw):
+        if isinstance(cmd, (list, tuple)) and cmd and not kw.get("shell"):
+            found = _shutil.which(str(cmd[0]))
+            if found:
+                cmd = [found, *cmd[1:]]
+        if kw.get("text") or kw.get("universal_newlines"):
+            kw.setdefault("encoding", "utf-8")
+            kw.setdefault("errors", "replace")
+        return cmd, kw
+
+    def _run(cmd, *args, **kw):
+        cmd, kw = _win_args(cmd, kw)
+        return _subprocess_run(cmd, *args, **kw)
+
+    class _Popen(_subprocess_popen):
+        def __init__(self, cmd, *args, **kw):
+            cmd, kw = _win_args(cmd, kw)
+            super().__init__(cmd, *args, **kw)
+
+    subprocess.run = _run
+    subprocess.Popen = _Popen
+
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # (text that must appear in README.md, key in results/numbers.json whose value it states)
@@ -35,8 +65,8 @@ def main():
     if p.returncode:
         print(p.stderr[-800:])
         return 1
-    n = json.loads((ROOT / "results" / "numbers.json").read_text())
-    readme = (ROOT / "README.md").read_text()
+    n = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     bad = 0
     for template, key in CLAIMS:
         text = template.format(n[key])

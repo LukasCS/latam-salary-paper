@@ -73,7 +73,7 @@ def test_fill_refuses_unknown_and_leftover_placeholders():
 
 
 def test_paper_uses_only_numbers_the_analysis_writes():
-    numbers = json.loads((ROOT / "results" / "numbers.json").read_text())
-    tables = {p.stem: p.read_text() for p in (ROOT / "results" / "tables").glob("*.md")}
-    text = reproduce.fill((ROOT / "paper" / "paper.md").read_text(), numbers, tables)
+    numbers = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
+    tables = {p.stem: p.read_text(encoding="utf-8") for p in (ROOT / "results" / "tables").glob("*.md")}
+    text = reproduce.fill((ROOT / "paper" / "paper.md").read_text(encoding="utf-8"), numbers, tables)
     assert "{{" not in text

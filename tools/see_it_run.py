@@ -14,6 +14,36 @@ import sys
 import threading
 import time
 
+# Windows: npm and npx are .cmd files that subprocess finds only by full path, and program
+# output is UTF-8 while Python reads it as the Windows code page by default.
+if sys.platform == "win32":
+    import shutil as _shutil
+    _subprocess_run = subprocess.run
+    _subprocess_popen = subprocess.Popen
+
+    def _win_args(cmd, kw):
+        if isinstance(cmd, (list, tuple)) and cmd and not kw.get("shell"):
+            found = _shutil.which(str(cmd[0]))
+            if found:
+                cmd = [found, *cmd[1:]]
+        if kw.get("text") or kw.get("universal_newlines"):
+            kw.setdefault("encoding", "utf-8")
+            kw.setdefault("errors", "replace")
+        return cmd, kw
+
+    def _run(cmd, *args, **kw):
+        cmd, kw = _win_args(cmd, kw)
+        return _subprocess_run(cmd, *args, **kw)
+
+    class _Popen(_subprocess_popen):
+        def __init__(self, cmd, *args, **kw):
+            cmd, kw = _win_args(cmd, kw)
+            super().__init__(cmd, *args, **kw)
+
+    subprocess.run = _run
+    subprocess.Popen = _Popen
+
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUTPUTS = ["site/index.html", "site/paper.pdf", "site/numbers.json", "results/tables/table1.md",
            "results/tables/table2.md", "results/tables/table3.md", "results/tables/table4.md",
@@ -112,10 +142,10 @@ def main():
     check("a second run writes identical files", code == 0 and not changed,
           f"{len(OUTPUTS)} files compared" + (f", changed: {changed}" if changed else ""))
 
-    n = json.loads((ROOT / "results" / "numbers.json").read_text())
-    html = (ROOT / "site" / "index.html").read_text()
+    n = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     check("no unfilled placeholders in the HTML", "{{" not in html)
-    md = (ROOT / "paper" / "paper.md").read_text()
+    md = (ROOT / "paper" / "paper.md").read_text(encoding="utf-8")
     keys = sorted(set(re.findall(r"\{\{(\w+)\}\}", md)))
     text = re.sub(r"<[^>]+>", " ", html)
     text = re.sub(r"\s+", " ", text).replace("&gt;", ">").replace("&lt;", "<").replace("−", "-")
