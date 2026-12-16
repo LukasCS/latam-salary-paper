@@ -1,0 +1,20 @@
+  {
+    slug: 'latam-salary-paper',
+    row: 11,
+    skill: 'Reproducible research paper',
+    name: 'Do Skill Tags Pay?',
+    tagline: 'A short research paper on real job postings, rebuilt from raw data by one command.',
+    summary: [
+      'The question: once the level of a job and where it is based are known, do its skill tags say anything more about the posted salary? The data are 596 real Get on Board postings from the earlier JobAtlas project, 216 of them with a salary. Level and location explain 0.395 of the variance in log salary; 12 skill tags add 0.033 and are jointly insignificant (Wald p = 0.787), and real skill lists do no better than shuffled ones (permutation p = 0.483).',
+      'python reproduce.py runs the analysis and writes the paper as HTML and PDF. No number in the text is typed by hand, a second run writes byte-identical files, and the checks also confirm that the claims the text makes in words still match the numbers.',
+    ],
+    kinds: ['data'],
+    stack: ['Python', 'statsmodels', 'pandas', 'matplotlib', 'pandoc', 'Typst', 'Playwright'],
+    live: { url: 'https://lukascs.github.io/latam-salary-paper/', label: 'Read the paper', embed: true },
+    checks: ['see_it_run.py: two full rebuilds compared file by file, 9 unit tests, 9 claims in the text checked against the numbers, and the HTML page in Chromium; 24 of 24 checks.', 'prove.py: the 15 numbers in the README equal a fresh analysis run.'],
+    shots: [
+      { file: 'paper-1-title', alt: 'The HTML paper: title, author and abstract with the headline numbers.' },
+      { file: 'paper-3-skill-table', alt: 'Table 3: raw and adjusted effect, interval, p-value and Holm p-value for each of the 12 skills.' },
+      { file: 'paper-4-pdf-pages', alt: 'Two pages of the PDF version, the title page and the resampling results.' },
+    ],
+  },
