@@ -115,3 +115,13 @@ Code: MIT (see `LICENSE`). Paper text and figures: CC BY 4.0. Data: postings pub
 included unchanged for reproducibility.
 
 Author: Lukas Brkovic Leighton.
+
+## Screenshots
+
+![Paper 1 title](shots/paper-1-title.png)
+
+![Paper 2 skill effects](shots/paper-2-skill-effects.png)
+
+![Paper 3 skill table](shots/paper-3-skill-table.png)
+
+![Paper 4 pdf pages](shots/paper-4-pdf-pages.png)
