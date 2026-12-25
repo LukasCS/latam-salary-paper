@@ -18,6 +18,7 @@ table { border-collapse: collapse; margin: 1.2rem auto; font: 13px/1.4 system-ui
 table caption { caption-side: top; text-align: left; font: .88rem/1.4 Georgia, serif; color: #4b5560; padding-bottom: .4rem; }
 table caption::before { counter-increment: tbl; content: "Table " counter(tbl) ". "; font-weight: bold; }
 th, td { padding: .25rem .55rem; border-bottom: 1px solid #dde3e8; }
+@media (max-width: 640px) { table { display: block; overflow-x: auto; } }
 thead th { border-bottom: 2px solid #12263f; }
 blockquote { border-left: 3px solid #2f6fb3; margin-left: 0; padding-left: 1rem; color: #2a3540; }
 code { font-size: .9em; }
